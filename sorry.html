@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Em tha cho anh nhé? 💌</title>
+<style>
+  :root{
+    --bg:#FFF1F6;
+    --card:#fff;
+    --accent:#FF7AA2;
+    --muted:#9B9B9B;
+    --glass: rgba(255,255,255,0.7);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(135deg,var(--bg),#FFF7EE);display:flex;align-items:center;justify-content:center;}
+  .wrap{width:min(760px,94%);padding:28px;border-radius:20px;background:linear-gradient(180deg,var(--glass),rgba(255,255,255,0.9));box-shadow:0 10px 30px rgba(0,0,0,0.08);position:relative;overflow:hidden;}
+  .hearts{position:absolute;inset:0;pointer-events:none;}
+  .card{display:flex;gap:20px;align-items:center;}
+  .avatar{width:140px;height:140px;border-radius:16px;background:linear-gradient(135deg,#FFDDE6,#FFEFD9);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 6px 18px rgba(0,0,0,0.06);}
+  .content{flex:1;}
+  h1{margin:0;font-size:28px;color:var(--accent);}
+  p.lead{margin:10px 0 18px;font-size:16px;color:#333;line-height:1.45;}
+  .type{font-weight:600;color:#555;min-height:44px}
+  .btns{display:flex;gap:12px;align-items:center;}
+  button{background:var(--accent);border:0;color:white;padding:10px 16px;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 12px rgba(255,122,162,0.18);transition:transform .12s ease;}
+  button:active{transform:translateY(2px)}
+  .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:#444}
+  .result{margin-top:16px;display:none;align-items:center;gap:12px}
+  .result.show{display:flex}
+  .confetti{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;}
+  footer{margin-top:18px;color:var(--muted);font-size:13px;}
+  /* floating hearts */
+  .heart{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%);opacity:.95;animation:float 6s linear infinite;}
+  @keyframes float{
+    0%{transform:translateY(120%) scale(.8);opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(-40%) scale(1.15);opacity:0}
+  }
+  /* small responsive */
+  @media (max-width:520px){.card{flex-direction:column;align-items:flex-start}.avatar{width:110px;height:110px}}
+</style>
+</head>
+<body>
+<div class="wrap" role="main" aria-labelledby="title">
+  <div class="hearts" id="hearts"></div>
+
+  <div class="card">
+    <div class="avatar" aria-hidden="true">💖</div>
+    <div class="content">
+      <h1 id="title">Anh xin lỗi, em ơi…</h1>
+      <p class="lead">Anh biết anh làm em buồn. Anh làm cái web nhỏ này để nói thật lòng.</p>
+      <div class="type" id="typed" aria-live="polite"></div>
+
+      <div class="btns" style="margin-top:12px">
+        <button id="revealBtn">Em tha cho anh không?</button>
+        <button id="voiceBtn" class="btn-ghost">Nghe lời xin lỗi</button>
+      </div>
+
+      <div class="result" id="result">
+        <img src="" alt="" id="surpriseImg" style="width:80px;height:80px;border-radius:10px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,0.08)">
+        <div>
+          <strong id="resultText">Cảm ơn em đã nghe anh nói.</strong>
+          <div style="font-size:13px;color:var(--muted);">Anh hứa sẽ sửa và yêu em nhiều hơn mỗi ngày.</div>
+        </div>
+      </div>
+      <footer>Tip: bấm nút lần nữa để xem bất ngờ khác nhé 💌</footer>
+    </div>
+  </div>
+
+  <canvas class="confetti" id="confetti"></canvas>
+</div>
+
+<!-- Optional: add your voice mp3 path to audio.src -->
+<audio id="voice" src="" preload="auto"></audio>
+
+<script>
+  // Typewriter text
+  const lines = [
+    "Anh xin lỗi vì đã làm em buồn.",
+    "Anh biết lời xin lỗi là chưa đủ, nhưng anh muốn bắt đầu bằng việc này.",
+    "Nếu em cho anh cơ hội, anh sẽ sửa và quan tâm em nhiều hơn."
+  ];
+  const typedEl = document.getElementById('typed');
+  let idxLine=0, idxChar=0;
+  function typeTick(){
+    if(idxLine >= lines.length) return;
+    const line = lines[idxLine];
+    typedEl.textContent = line.slice(0, idxChar++);
+    if(idxChar > line.length){
+      idxLine++; idxChar=0;
+      setTimeout(typeTick, 800);
+    } else setTimeout(typeTick, 40);
+  }
+  typeTick();
+
+  // hearts generator
+  const hearts = document.getElementById('hearts');
+  function spawnHeart(){
+    const h = document.createElement('div');
+    h.className='heart';
+    h.style.left = (10 + Math.random()*80) + '%';
+    h.style.top = (80 + Math.random()*20) + '%';
+    h.style.fontSize = (18 + Math.random()*28) + 'px';
+    h.textContent = '💗';
+    h.style.animationDuration = (5 + Math.random()*4) + 's';
+    hearts.appendChild(h);
+    setTimeout(()=> h.remove(), 9500);
+  }
+  setInterval(spawnHeart, 800);
+
+  // simple confetti (colored rectangles)
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  function fitCanvas(){ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+  window.addEventListener('resize', fitCanvas); fitCanvas();
+  let confs = [];
+  function spawnConfetti(){
+    for(let i=0;i<80;i++){
+      confs.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        vY: - (1 + Math.random()*3),
+        vX: (Math.random()-0.5)*2,
+        w: 6 + Math.random()*8,
+        h: 8 + Math.random()*10,
+        color: ['#FFB3C6','#FFD6A5','#C6E8FF','#F7C6FF'][Math.floor(Math.random()*4)],
+        rot: Math.random()*360,
+        rotV: (Math.random()-0.5)*6
+      });
+    }
+  }
+  function drawConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confs.forEach((c,i)=>{
+      c.x += c.vX; c.y += c.vY; c.rot += c.rotV;
+      ctx.save();
+      ctx.translate(c.x,c.y);
+      ctx.rotate(c.rot*Math.PI/180);
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);
+      ctx.restore();
+      if(c.y < -50 || c.x < -50 || c.x > canvas.width+50) confs.splice(i,1);
+    });
+    requestAnimationFrame(drawConfetti);
+  }
+  drawConfetti();
+
+  // reveal button
+  const revealBtn = document.getElementById('revealBtn');
+  const result = document.getElementById('result');
+  const surpriseImg = document.getElementById('surpriseImg');
+  revealBtn.addEventListener('click', ()=>{
+    // alternate between surprises
+    const surprises = [
+      {img:'https://images.unsplash.com/photo-1517817748496-3b4f9f7a0a6f?auto=format&fit=crop&w=400&q=60', text:'Em có tha cho anh không? ❤️'},
+      {img:'https://images.unsplash.com/photo-1506084868230-bb9d95c24759?auto=format&fit=crop&w=400&q=60', text:'Anh biết anh sai. Anh xin lỗi thật lòng.'},
+      {img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=60', text:'Nếu em cần thời gian, anh sẽ đợi.'}
+    ];
+    const s = surprises[Math.floor(Math.random()*surprises.length)];
+    surpriseImg.src = s.img;
+    document.getElementById('resultText').textContent = s.text;
+    result.classList.add('show');
+    spawnConfetti();
+    // small burst of hearts
+    for(let i=0;i<10;i++) spawnHeart();
+  });
+
+  // spawn confetti trigger for a short time
+  function spawnConfetti(){
+    const old = confs.length;
+    for(let i=0;i<60;i++){
+      confs.push({
+        x: Math.random()*canvas.width,
+        y: canvas.height + Math.random()*40,
+        vY: - (2 + Math.random()*5),
+        vX: (Math.random()-0.5)*6,
+        w: 6 + Math.random()*10,
+        h: 8 + Math.random()*12,
+        color: ['#FFB3C6','#FFD6A5','#C6E8FF','#F7C6FF'][Math.floor(Math.random()*4)],
+        rot: Math.random()*360,
+        rotV: (Math.random()-0.5)*6
+      });
+    }
+  }
+
+  // voice button - if you set <audio id="voice" src="path/to/your.mp3">
+  const voice = document.getElementById('voice');
+  const voiceBtn = document.getElementById('voiceBtn');
+  voiceBtn.addEventListener('click', ()=>{
+    if(!voice.src){ alert('Bạn chưa thêm file âm thanh. Mở file HTML và gán đường dẫn mp3 vào thẻ audio (id="voice").'); return; }
+    voice.play();
+  });
+
+  // accessibility: allow keyboard enter to trigger reveal
+  revealBtn.addEventListener('keyup', (e)=>{ if(e.key==='Enter') revealBtn.click(); });
+</script>
+</body>
+</html>
